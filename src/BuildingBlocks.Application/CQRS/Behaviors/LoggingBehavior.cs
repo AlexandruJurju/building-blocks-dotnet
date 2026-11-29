@@ -17,31 +17,27 @@ public sealed partial class LoggingBehavior<TMessage, TResponse>(
     )
     {
         string requestName = message.GetType().Name;
-        string moduleName = GetModuleName(typeof(TMessage).FullName!);
 
-        using (LogContext.PushProperty("Module", moduleName))
+        LogExecutingRequest(requestName);
+
+        TResponse result = await next(message, cancellationToken);
+
+        IEnumerable<string>? errors = (result as Result)?.Errors
+                                      ?? (result as Result<TResponse>)?.Errors;
+
+        if (errors is null || !errors.Any())
         {
-            LogExecutingRequest(requestName);
-
-            TResponse result = await next(message, cancellationToken);
-
-            IEnumerable<string>? errors = (result as Result)?.Errors
-                                          ?? (result as Result<TResponse>)?.Errors;
-
-            if (errors is null || !errors.Any())
-            {
-                LogCompletedRequest(requestName);
-            }
-            else
-            {
-                using (LogContext.PushProperty("Errors", errors, true))
-                {
-                    LogFailedRequest(requestName);
-                }
-            }
-
-            return result;
+            LogCompletedRequest(requestName);
         }
+        else
+        {
+            using (LogContext.PushProperty("Errors", errors, true))
+            {
+                LogFailedRequest(requestName);
+            }
+        }
+
+        return result;
     }
 
     [LoggerMessage(LogLevel.Information, "Executing request {RequestName}")]

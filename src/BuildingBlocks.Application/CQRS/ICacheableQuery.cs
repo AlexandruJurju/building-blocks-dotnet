@@ -3,7 +3,7 @@
 public interface ICacheableQuery
 {
     string Key { get; }
-    TimeSpan? Expiration => TimeSpan.FromMinutes(5);
+    TimeSpan Expiration { get; } 
 }
 
 public interface ICacheableQuery<TResponse> : IQuery<TResponse>, ICacheableQuery

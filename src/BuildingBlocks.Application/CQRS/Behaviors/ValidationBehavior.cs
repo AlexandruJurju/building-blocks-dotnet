@@ -7,12 +7,11 @@ using Mediator;
 
 namespace BuildingBlocks.Application.CQRS.Behaviors;
 
-// could also be done with message preprocessor
 public class ValidationBehavior<TRequest, TResponse>(
     IEnumerable<IValidator<TRequest>> validators
 ) : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IMessage
-    where TResponse : notnull
+    where TResponse : Result
 {
     public async ValueTask<TResponse> Handle(
         TRequest request,

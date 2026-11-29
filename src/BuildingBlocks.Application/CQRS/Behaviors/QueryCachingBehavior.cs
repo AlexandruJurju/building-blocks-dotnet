@@ -1,4 +1,3 @@
-using Ardalis.Result;
 using Mediator;
 using Microsoft.Extensions.Caching.Hybrid;
 
@@ -8,7 +7,6 @@ public sealed class QueryCachingBehavior<TMessage, TResponse>(
     HybridCache hybridCache
 ) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
-    where TResponse : Result
 {
     public async ValueTask<TResponse> Handle(
         TMessage message,
@@ -16,18 +14,18 @@ public sealed class QueryCachingBehavior<TMessage, TResponse>(
         CancellationToken cancellationToken
     )
     {
-        if (message is not ICacheableQuery cacheable)
+        if (message is not ICacheableQuery cacheableQuery)
         {
             return await next(message, cancellationToken);
         }
 
         var entryOptions = new HybridCacheEntryOptions
         {
-            LocalCacheExpiration = cacheable.Expiration
+            LocalCacheExpiration = cacheableQuery.Expiration
         };
 
         return await hybridCache.GetOrCreateAsync(
-            cacheable.Key,
+            cacheableQuery.Key,
             async ct => await next(message, ct),
             entryOptions,
             cancellationToken: cancellationToken
