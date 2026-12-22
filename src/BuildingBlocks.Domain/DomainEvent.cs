@@ -2,19 +2,6 @@
 
 public abstract class DomainEvent : IDomainEvent
 {
-    protected DomainEvent()
-    {
-        Id = Guid.NewGuid();
-        OccurredAtUtc = DateTime.UtcNow;
-    }
-
-    protected DomainEvent(Guid id, DateTime occurredAtUtc)
-    {
-        Id = id;
-        OccurredAtUtc = occurredAtUtc;
-    }
-
-    public Guid Id { get; init; }
-
-    public DateTime OccurredAtUtc { get; init; }
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public DateTime OccurredAtUtc { get; init; } = DateTimeOffset.Now.UtcDateTime;
 }
