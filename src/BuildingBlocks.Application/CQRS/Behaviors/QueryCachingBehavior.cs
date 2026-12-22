@@ -19,15 +19,13 @@ public sealed class QueryCachingBehavior<TMessage, TResponse>(
             return await next(message, cancellationToken);
         }
 
-        var entryOptions = new HybridCacheEntryOptions
-        {
-            LocalCacheExpiration = cacheableQuery.Expiration
-        };
-
         return await hybridCache.GetOrCreateAsync(
             cacheableQuery.Key,
             async ct => await next(message, ct),
-            entryOptions,
+            new HybridCacheEntryOptions
+            {
+                LocalCacheExpiration = cacheableQuery.Expiration
+            },
             cancellationToken: cancellationToken
         );
     }
